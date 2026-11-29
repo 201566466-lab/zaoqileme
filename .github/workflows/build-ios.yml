@@ -35,4 +35,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: zaoqileme-ipa
-          path: zaoqileme-unsigned.ipa
+          path: ios/App/zaoqileme-unsigned.ipa
