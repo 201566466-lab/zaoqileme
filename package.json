@@ -1,0 +1,19 @@
+{
+  "name": "zaoqileme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "早起了么 - 越狱版起床打卡闹钟（自己做的）",
+  "scripts": {
+    "add:ios": "cap add ios",
+    "sync": "cap sync",
+    "build": "cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/local-notifications": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
