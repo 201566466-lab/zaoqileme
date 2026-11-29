@@ -8,17 +8,26 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show runner info
-        run: echo "Runner OK on $(uname -s)"
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - run: npm install
-      - run: npx cap sync ios
-      - name: Build
+      - name: Add iOS platform
+        run: npx cap add ios
+      - name: Sync
+        run: npx cap sync ios
+      - name: Configure Info.plist
+        working-directory: ios/App/App
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 早起了么" Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 13.0" Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 需要使用相机识别俯卧撑/深蹲动作" Info.plist || true
+      - name: Install pods
+        working-directory: ios/App
+        run: pod install --repo-update
+      - name: Build IPA
         working-directory: ios/App
         run: |
-          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 相机用于识别运动" App/Info.plist || true
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -archivePath build/App.xcarchive archive
           mkdir -p build/Payload
           cp -R build/App.xcarchive/Products/Applications/App.app build/Payload/
