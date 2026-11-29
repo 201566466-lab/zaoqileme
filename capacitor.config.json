@@ -1,0 +1,19 @@
+{
+  "appId": "com.tt.zaoqileme",
+  "appName": "早起了么",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "loggingBehavior": "debug",
+  "ios": {
+    "contentInset": "always",
+    "minimumOSVersion": "13.0",
+    "cameraUsageDescription": "需要使用相机识别你的俯卧撑/深蹲动作，完成起床任务"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "accentColor": "#5B7FFF",
+      "iconColor": "#FFFFFF"
+    }
+  }
+}
