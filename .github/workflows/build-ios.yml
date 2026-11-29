@@ -1,0 +1,63 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout 代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 同步 Capacitor（生成 iOS 工程并写入配置）
+        run: npx cap sync ios
+
+      - name: 修改 Bundle ID 与显示名称
+        working-directory: ios/App/App
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 早起了么" Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName 早起了么" Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 13.0" Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 需要使用相机识别俯卧撑/深蹲动作，完成起床任务" Info.plist || true
+
+      - name: 安装 CocoaPods 依赖
+        working-directory: ios/App
+        run: pod install --repo-update
+
+      - name: 编译（不签名）
+        working-directory: ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -archivePath build/App.xcarchive \
+            archive
+
+      - name: 导出 IPA（未签名）
+        working-directory: ios/App
+        run: |
+          mkdir -p build/Payload
+          cp -R build/App.xcarchive/Products/Applications/App.app build/Payload/
+          cd build
+          zip -qry ../zaoqileme-unsigned.ipa Payload
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaoqileme-unsigned-ipa
+          path: zaoqileme-unsigned.ipa
+          if-no-files-found: error
