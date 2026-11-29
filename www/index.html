@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#5B7FFF">
+<title>早起了么</title>
+<style>
+:root{
+  --primary:#5B7FFF;
+  --primary2:#A855F7;
+  --fire:#FF6B35;
+  --fire2:#FFB347;
+  --bg:#F4F6FF;
+  --card:#FFFFFF;
+  --ink:#1E2447;
+  --sub:#8B93B8;
+  --line:#ECEFFA;
+  --ok:#22C55E;
+  --shadow:0 8px 30px rgba(91,127,255,.12);
+  --grad:linear-gradient(135deg,#5B7FFF 0%,#8B5CF6 55%,#A855F7 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;background:var(--bg)}
+
+/* ===== 顶部状态栏（仿 iOS） ===== */
+.statusbar{
+  height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;font-size:13px;font-weight:600;color:var(--ink);
+  padding-top:env(safe-area-inset-top);
+}
+.statusbar .sb-time{font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.statusbar .sb-right{display:flex;align-items:center;gap:6px;font-size:11px}
+.sb-battery{width:22px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative;padding:1.5px}
+.sb-battery::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:var(--ink);border-radius:0 2px 2px 0}
+.sb-battery i{display:block;height:100%;width:72%;background:var(--ok);border-radius:1px}
+
+/* ===== 页面容器 ===== */
+.view{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 100px}
+.view.active{display:block}
+
+/* ===== 首页 Header ===== */
+.home-head{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 16px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:40px;height:40px;border-radius:12px;overflow:hidden;flex:none;box-shadow:0 4px 12px rgba(91,127,255,.3)}
+.brand-logo svg{display:block;width:100%;height:100%}
+.brand h1{font-size:17px;font-weight:750;letter-spacing:.5px}
+.brand p{font-size:10px;color:var(--sub);margin-top:1px;letter-spacing:.3px}
+.streak-pill{
+  display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#FFF3E8,#FFE7D2);
+  border:1px solid #FFE0C4;border-radius:20px;padding:7px 12px 7px 9px;
+}
+.streak-pill .flame{font-size:17px;filter:drop-shadow(0 2px 3px rgba(255,107,53,.4))}
+.streak-pill b{font-size:15px;color:var(--fire);font-weight:800}
+.streak-pill span{font-size:10px;color:#C97A45}
+
+/* 日期 */
+.today-date{text-align:center;margin:6px 0 2px}
+.today-date .d-main{font-size:15px;font-weight:700;color:var(--ink)}
+.today-date .d-sub{font-size:11px;color:var(--sub);margin-top:3px}
+
+/* 大时钟 */
+.bigclock{text-align:center;margin:10px 0 4px}
+.bigclock .time{font-size:52px;font-weight:250;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.05}
+.bigclock .time .sec{font-size:22px;color:var(--sub);font-weight:300}
+.bigclock .ampm{display:inline-block;font-size:13px;color:var(--sub);vertical-align:middle;margin-left:6px;font-weight:600}
+
+/* 打卡球 */
+.checkin-wrap{display:flex;justify-content:center;margin:14px 0 8px;position:relative}
+.orb{
+  width:172px;height:172px;border-radius:50%;border:none;cursor:pointer;position:relative;
+  background:radial-gradient(circle at 35% 30%,#C4B5FD 0%,#8B5CF6 40%,#5B7FFF 100%);
+  box-shadow:0 14px 40px rgba(139,92,246,.4),inset 0 -8px 24px rgba(91,127,255,.5),inset 0 8px 20px rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+  transition:transform .15s ease;
+}
+.orb:active{transform:scale(.96)}
+.orb::before{
+  content:"";position:absolute;inset:-12px;border-radius:50%;
+  border:2px solid rgba(139,92,246,.25);animation:pulse 2.6s ease-out infinite;
+}
+.orb::after{
+  content:"";position:absolute;inset:-24px;border-radius:50%;
+  border:1px solid rgba(139,92,246,.12);animation:pulse 2.6s ease-out .6s infinite;
+}
+@keyframes pulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.12);opacity:0}}
+.orb .orb-icon{font-size:34px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))}
+.orb .orb-label{font-size:15px;font-weight:750;margin-top:8px;letter-spacing:1px}
+.orb .orb-sub{font-size:10px;opacity:.85;margin-top:3px}
+.orb.done{background:radial-gradient(circle at 35% 30%,#86EFAC 0%,#22C55E 55%,#16A34A 100%);box-shadow:0 14px 40px rgba(34,197,94,.35),inset 0 -8px 24px rgba(22,163,74,.4)}
+.orb.done::before,.orb.done::after{border-color:rgba(34,197,94,.25)}
+
+/* 今日状态条 */
+.today-status{
+  display:flex;align-items:center;justify-content:center;gap:7px;margin:6px 0 18px;
+  font-size:12px;color:var(--sub);
+}
+.today-status .dot{width:7px;height:7px;border-radius:50%;background:var(--sub)}
+.today-status.ok .dot{background:var(--ok)}
+.today-status.ok{color:var(--ok)}
+
+/* 周日历条 */
+.weekstrip{
+  background:var(--card);border-radius:20px;padding:14px 12px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.weekstrip .ws-title{font-size:12px;color:var(--sub);font-weight:650;margin:0 4px 10px;display:flex;justify-content:space-between}
+.weekstrip .ws-title b{color:var(--ink);font-weight:700}
+.weekdays{display:flex;justify-content:space-between}
+.wday{width:13.2%;display:flex;flex-direction:column;align-items:center;gap:7px}
+.wday .wd-name{font-size:10px;color:var(--sub)}
+.wday .wd-num{
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:650;color:var(--ink);position:relative;background:#F7F8FE;
+}
+.wday.checked .wd-num{background:var(--grad);color:#fff;box-shadow:0 4px 10px rgba(139,92,246,.3)}
+.wday.checked .wd-num::after{content:"✓";position:absolute;font-size:16px;color:#fff}
+.wday.checked .wd-num span{opacity:0}
+.wday.today .wd-num{box-shadow:0 0 0 2px var(--primary)}
+.wday.today.checked .wd-num{box-shadow:0 0 0 2px var(--primary),0 4px 10px rgba(139,92,246,.3)}
+.wday .wd-mark{height:3px;width:3px;border-radius:50%;background:transparent}
+.wday.checked .wd-mark{background:var(--fire)}
+
+/* 数据卡片 */
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.statcard{background:var(--card);border-radius:16px;padding:14px 8px;text-align:center;box-shadow:var(--shadow)}
+.statcard .sv{font-size:22px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.statcard .sl{font-size:10px;color:var(--sub);margin-top:4px}
+
+/* 下一个闹钟 */
+.nextalarm{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.nextalarm .na-icon{width:40px;height:40px;border-radius:12px;background:#EEF1FF;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.nextalarm .na-info{flex:1;min-width:0}
+.nextalarm .na-t{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
+.nextalarm .na-s{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextalarm .na-tag{font-size:10px;color:var(--primary);background:#EEF1FF;padding:4px 9px;border-radius:10px;font-weight:650}
+
+/* ===== 通用页面标题 ===== */
+.page-title{font-size:26px;font-weight:800;padding:14px 2px 4px;letter-spacing:.5px}
+.page-sub{font-size:12px;color:var(--sub);padding:0 2px 12px}
+
+/* ===== 闹钟页 ===== */
+.alarm-card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin-bottom:12px;padding:16px;display:flex;align-items:center;gap:14px}
+.alarm-card .ac-time{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.5px;line-height:1}
+.alarm-card .ac-info{flex:1;min-width:0}
+.alarm-card .ac-label{font-size:13px;font-weight:650;display:flex;align-items:center;gap:5px}
+.alarm-card .ac-repeat{font-size:11px;color:var(--sub);margin-top:4px}
+.alarm-card.off{opacity:.5}
+.alarm-card .ac-task{font-size:9px;background:#FFF1E8;color:var(--fire);padding:2px 6px;border-radius:8px;font-weight:650}
+
+/* 开关 */
+.switch{width:46px;height:27px;border-radius:14px;background:#D9DEEE;position:relative;flex:none;transition:.2s;cursor:pointer}
+.switch.on{background:var(--primary)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:.2s}
+.switch.on::after{left:22px}
+
+.add-btn{width:100%;border:2px dashed #D5DDFB;background:transparent;color:var(--primary);font-size:14px;font-weight:700;padding:14px;border-radius:16px;cursor:pointer;margin-bottom:8px}
+.add-btn:active{background:#EEF1FF}
+
+/* ===== 日历页 ===== */
+.cal-card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;margin-bottom:16px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-head .cal-m{font-size:16px;font-weight:750}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{width:30px;height:30px;border-radius:9px;border:none;background:#F3F5FE;color:var(--ink);font-size:15px;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd{text-align:center;font-size:10px;color:var(--sub);padding:4px 0;font-weight:600}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;font-size:13px;border-radius:12px;color:var(--ink)}
+.cal-day.out{color:#D5D9E8}
+.cal-day.checked{background:var(--grad);color:#fff;font-weight:700;box-shadow:0 3px 8px rgba(139,92,246,.28)}
+.cal-day.today{box-shadow:inset 0 0 0 2px var(--primary)}
+.cal-day.checked.today{box-shadow:inset 0 0 0 2px var(--primary),0 3px 8px rgba(139,92,246,.28)}
+.cal-day .cd-fire{position:absolute;bottom:2px;font-size:9px}
+.cal-legend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:10px;color:var(--sub)}
+.cal-legend span{display:flex;align-items:center;gap:4px}
+.cal-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cal-legend i.c1{background:var(--grad)}
+.cal-legend i.c2{background:#F3F5FE;border:1.5px solid var(--primary)}
+
+/* ===== 统计页 ===== */
+.summary-banner{
+  background:var(--grad);border-radius:20px;padding:20px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(91,127,255,.3)
+}
+.summary-banner::after{content:"🔥";position:absolute;right:-6px;bottom:-18px;font-size:90px;opacity:.12}
+.summary-banner .sb-l{font-size:11px;opacity:.85}
+.summary-banner .sb-v{font-size:40px;font-weight:800;margin:4px 0}
+.summary-banner .sb-d{font-size:12px;opacity:.9}
+
+.tablecard{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.tablecard h3{font-size:13px;padding:14px 16px 8px;color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl td{padding:10px 16px;border-top:1px solid var(--line)}
+.tbl td:last-child{text-align:right;font-weight:700;color:var(--primary)}
+.tbl tr:first-child td{border-top:none}
+
+.barcard{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.barcard h3{font-size:13px;margin-bottom:14px}
+.barrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.barrow .bl{font-size:11px;color:var(--sub);width:52px;flex:none}
+.barrow .bt{flex:1;height:9px;background:#F0F2FB;border-radius:5px;overflow:hidden}
+.barrow .bt i{display:block;height:100%;background:var(--grad);border-radius:5px}
+.barrow .bv{font-size:11px;font-weight:700;width:34px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ===== 设置页 ===== */
+.setgroup{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.setrow{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);gap:12px;cursor:pointer}
+.setrow:last-child{border-bottom:none}
+.setrow .sr-ico{width:28px;height:28px;border-radius:8px;background:#EEF1FF;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.setrow .sr-label{flex:1;font-size:13px;font-weight:600}
+.setrow .sr-val{font-size:12px;color:var(--sub)}
+.setrow .sr-arrow{color:#C3C9E0;font-size:13px}
+.seg{display:flex;background:#F3F5FE;border-radius:9px;padding:2px;gap:2px}
+.seg button{border:none;background:transparent;font-size:11px;padding:5px 9px;border-radius:7px;color:var(--sub);cursor:pointer;font-weight:600}
+.seg button.sel{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:28px;height:28px;border-radius:8px;border:none;background:#EEF1FF;color:var(--primary);font-size:17px;font-weight:700;cursor:pointer}
+.stepper b{min-width:28px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.about{text-align:center;padding:20px 10px;color:var(--sub);font-size:11px;line-height:1.8}
+.about .ab-logo{font-size:34px}
+.about b{color:var(--ink);font-size:13px}
+
+/* ===== 底部 Tab ===== */
+.tabbar{
+  position:absolute;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:flex;z-index:20;
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--sub)}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:10px;font-weight:600}
+.tab.active{color:var(--primary)}
+.tab.active svg{stroke-width:2.2}
+
+/* ===== 弹窗 / Sheet ===== */
+.overlay{position:absolute;inset:0;background:rgba(20,24,50,.45);z-index:50;display:none;align-items:flex-end;backdrop-filter:blur(2px)}
+.overlay.show{display:flex}
+.sheet{width:100%;background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));animation:slideup .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet h2{font-size:18px;margin-bottom:16px;text-align:center}
+.sheet .formrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sheet .formrow:last-of-type{border-bottom:none}
+.sheet input[type=time]{font-size:22px;font-weight:700;border:none;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
+.sheet input[type=text]{border:none;background:#F5F7FE;border-radius:8px;padding:7px 10px;font-size:13px;text-align:right;width:150px;color:var(--ink)}
+.daypick{display:flex;gap:5px}
+.daypick button{width:29px;height:29px;border-radius:50%;border:none;background:#F0F2FB;color:var(--sub);font-size:11px;cursor:pointer;font-weight:650}
+.daypick button.on{background:var(--primary);color:#fff}
+.btn-primary{width:100%;background:var(--grad);color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:750;cursor:pointer;margin-top:16px;box-shadow:0 6px 16px rgba(91,127,255,.3)}
+.btn-primary:active{opacity:.9}
+.btn-ghost{width:100%;background:transparent;color:var(--sub);border:none;padding:12px;font-size:13px;cursor:pointer;margin-top:4px}
+.btn-danger{background:#FF4757}
+
+/* 任务弹窗（居中） */
+.modal{position:absolute;inset:0;background:rgba(20,24,50,.5);z-index:60;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px)}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:340px;background:var(--card);border-radius:24px;padding:26px 22px;text-align:center;animation:pop .3s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-box .m-ico{font-size:46px;margin-bottom:8px}
+.modal-box h2{font-size:20px;margin-bottom:6px}
+.modal-box p{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:18px}
+.math-q{font-size:30px;font-weight:800;letter-spacing:2px;margin:10px 0 18px;font-variant-numeric:tabular-nums}
+.math-in{width:120px;height:48px;border:2px solid #E5E9FA;border-radius:12px;text-align:center;font-size:22px;font-weight:700;color:var(--ink);outline:none;background:#FAFBFF}
+.math-in:focus{border-color:var(--primary)}
+.math-err{color:#FF4757;font-size:11px;height:16px;margin-top:6px}
+.task-opt{display:flex;align-items:center;gap:12px;width:100%;background:#F7F8FE;border:1.5px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;transition:.15s}
+.task-opt:active{background:#EEF1FF;border-color:var(--primary)}
+.task-opt .to-ico{font-size:26px;width:34px;text-align:center;flex:none}
+.task-opt .to-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.task-opt .to-info b{font-size:14px;color:var(--ink)}
+.task-opt .to-info small{font-size:11px;color:var(--sub)}
+.task-opt .to-arrow{color:#C3C9E0;font-size:20px}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.modal-btns button{flex:1}
+.modal-btns .btn-primary{margin-top:0}
+.btn-second{background:#F0F2FB;color:var(--ink);border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer}
+
+/* 响铃全屏 */
+.ring{position:absolute;inset:0;background:linear-gradient(160deg,#5B7FFF,#8B5CF6);z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px}
+.ring.show{display:flex}
+.ring .r-ico{font-size:64px;animation:shake 1s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.ring .r-time{font-size:64px;font-weight:200;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.ring .r-label{font-size:15px;opacity:.9;margin-bottom:40px}
+.ring .r-actions{display:flex;gap:14px;width:100%;max-width:300px}
+.ring .r-actions button{flex:1;padding:16px;border-radius:16px;border:none;font-size:15px;font-weight:750;cursor:pointer}
+.ring .snooze{background:rgba(255,255,255,.22);color:#fff}
+.ring .stop{background:#fff;color:var(--primary)}
+
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(30,36,71,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:12px;z-index:100;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 状态栏 -->
+  <div class="statusbar">
+    <span class="sb-time" id="sbTime">17:38</span>
+    <span class="sb-right">
+      <span>4G</span>
+      <span>📶</span>
+      <span class="sb-battery"><i></i></span>
+    </span>
+  </div>
+
+  <!-- 首页 -->
+  <section class="view active" id="view-home">
+    <div class="home-head">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B4FE0"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient></defs>
+            <rect width="40" height="40" fill="url(#sky)"/>
+            <circle cx="20" cy="25" r="9" fill="#FFB347"/>
+            <circle cx="20" cy="25" r="7" fill="#FFD86B"/>
+            <path d="M2 30 Q10 22 20 28 Q30 34 38 27 L40 40 L0 40 Z" fill="#3AA76D"/>
+            <path d="M2 33 Q12 28 20 32 Q30 36 38 31 L40 40 L0 40 Z" fill="#2E8B57"/>
+          </svg>
+        </div>
+        <div><h1 id="appName">早起了么</h1><p id="appSlogan">起床闹钟 · 专治赖床</p></div>
+      </div>
+      <div class="streak-pill"><span class="flame">🔥</span><b id="streakNum">0</b><span id="streakUnit">天连续</span></div>
+    </div>
+
+    <div class="today-date">
+      <div class="d-main" id="dateMain">11月28日 星期五</div>
+      <div class="d-sub" id="dateSub">今天也要元气满满地起床呀</div>
+    </div>
+
+    <div class="bigclock">
+      <span class="time" id="bigTime">17:38<span class="sec">:57</span></span>
+    </div>
+
+    <div class="checkin-wrap">
+      <button class="orb" id="checkinBtn">
+        <span class="orb-icon" id="orbIcon">🌅</span>
+        <span class="orb-label" id="orbLabel">起床打卡</span>
+        <span class="orb-sub" id="orbSub">点击开始</span>
+      </button>
+    </div>
+    <div class="today-status" id="todayStatus"><span class="dot"></span><span id="todayStatusText">今天还没有打卡</span></div>
+
+    <div class="weekstrip">
+      <div class="ws-title"><span id="weekTitle">本周记录</span><b id="weekCount">0 / 7 天</b></div>
+      <div class="weekdays" id="weekdays"></div>
+    </div>
+
+    <div class="statgrid">
+      <div class="statcard"><div class="sv" id="statTotal">0</div><div class="sl" id="statTotalL">累计早起</div></div>
+      <div class="statcard"><div class="sv" id="statWeek">0</div><div class="sl" id="statWeekL">本周早起</div></div>
+      <div class="statcard"><div class="sv" id="statBest">0</div><div class="sl" id="statBestL">最长连续</div></div>
+    </div>
+
+    <div class="nextalarm" id="nextAlarmCard">
+      <div class="na-icon">⏰</div>
+      <div class="na-info"><div class="na-t" id="naTime">07:00</div><div class="na-s" id="naDesc">起床 · 每天</div></div>
+      <div class="na-tag" id="naTag">下一个</div>
+    </div>
+  </section>
+
+  <!-- 闹钟页 -->
+  <section class="view" id="view-alarms">
+    <div class="page-title" id="alarmsTitle">我的闹钟</div>
+    <div class="page-sub" id="alarmsSub">设好时间，明早准时叫你起床</div>
+    <div id="alarmList"></div>
+    <button class="add-btn" id="addAlarmBtn">＋ 添加闹钟</button>
+  </section>
+
+  <!-- 日历页 -->
+  <section class="view" id="view-calendar">
+    <div class="page-title" id="calTitle">打卡日历</div>
+    <div class="page-sub" id="calSub">每一天早起都值得被记录</div>
+    <div class="cal-card">
+      <div class="cal-head">
+        <div class="cal-m" id="calMonth">2026年11月</div>
+        <div class="cal-nav"><button id="calPrev">‹</button><button id="calNext">›</button></div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i class="c1"></i><b id="legOK">已早起</b></span>
+        <span><i class="c2"></i><b id="legToday">今天</b></span>
+      </div>
+    </div>
+    <div class="statgrid">
+      <div class="statcard"><div class="sv" id="calMonthCount">0</div><div class="sl" id="calMonthL">本月早起</div></div>
+      <div class="statcard"><div class="sv" id="calRate">0%</div><div class="sl" id="calRateL">本月达标率</div></div>
+      <div class="statcard"><div class="sv" id="calMaxStreak">0</div><div class="sl" id="calMaxL">最长连击</div></div>
+    </div>
+  </section>
+
+  <!-- 统计页 -->
+  <section class="view" id="view-stats">
+    <div class="page-title" id="statsTitle">数据统计</div>
+    <div class="page-sub" id="statsSub">坚持的力量，看得见</div>
+    <div class="summary-banner">
+      <div class="sb-l" id="sumLabel">当前连续早起</div>
+      <div class="sb-v"><span id="sumStreak">0</span> <span style="font-size:18px;font-weight:600">天</span></div>
+      <div class="sb-d" id="sumDesc">继续保持，别断掉哦！</div>
+    </div>
+    <div class="tablecard">
+      <h3 id="overviewTitle">总览</h3>
+      <table class="tbl">
+        <tr><td id="tTotal">累计打卡天数</td><td id="vTotal">0 天</td></tr>
+        <tr><td id="tEarly">平均起床时间</td><td id="vEarly">--:--</td></tr>
+        <tr><td id="tBest">历史最长连续</td><td id="vBest">0 天</td></tr>
+        <tr><td id="tRate">近30天达标率</td><td id="vRate">0%</td></tr>
+      </table>
+    </div>
+    <div class="barcard">
+      <h3 id="weekBarTitle">本周每天早起情况</h3>
+      <div id="weekBars"></div>
+    </div>
+  </section>
+
+  <!-- 设置页 -->
+  <section class="view" id="view-settings">
+    <div class="page-title" id="settingsTitle">设置</div>
+    <div class="page-sub" id="settingsSub">按你的习惯来调整</div>
+    <div class="setgroup">
+      <div class="setrow"><div class="sr-ico">🌐</div><div class="sr-label" id="langLabel">语言 / Language</div><div class="seg" id="langSeg">
+        <button data-lang="zh-CN" class="sel">简中</button><button data-lang="zh-TW">繁中</button><button data-lang="en">EN</button>
+      </div></div>
+      <div class="setrow" id="notifRow"><div class="sr-ico">🔔</div><div class="sr-label" id="notifLabel">通知权限</div><div class="sr-val" id="notifVal">点击开启</div><span class="sr-arrow">›</span></div>
+      <div class="setrow"><div class="sr-ico">🎵</div><div class="sr-label" id="soundLabel">铃声</div><div class="sr-val" id="soundVal">默认</div><span class="sr-arrow">›</span></div>
+      <div class="setrow"><div class="sr-ico">📳</div><div class="sr-label" id="vibrateLabel">震动提醒</div><div class="switch on" id="vibrateSw"></div></div>
+      <div class="setrow" id="taskTypeRow"><div class="sr-ico">🧩</div><div class="sr-label" id="taskLabel">默认起床任务</div><div class="sr-val" id="taskVal">俯卧撑</div><span class="sr-arrow">›</span></div>
+      <div class="setrow"><div class="sr-ico">🎯</div><div class="sr-label" id="targetLabel">目标次数</div><div class="stepper"><button id="targetMinus">−</button><b id="targetVal">25</b><button id="targetPlus">＋</button></div></div>
+    </div>
+    <div class="setgroup">
+      <div class="setrow" id="exportRow"><div class="sr-ico">📤</div><div class="sr-label" id="exportLabel">导出打卡数据</div><span class="sr-arrow">›</span></div>
+      <div class="setrow" id="clearRow"><div class="sr-ico">🗑️</div><div class="sr-label" id="clearLabel">清空所有数据</div><span class="sr-arrow">›</span></div>
+    </div>
+    <div class="about">
+      <div class="ab-logo">🌅</div>
+      <b>早起了么 UpYet</b><br>
+      <span id="aboutVer">版本 1.0 · 自己做的越狱版</span><br>
+      <span>专治赖床，从今天开始</span>
+    </div>
+  </section>
+
+  <!-- 底部 Tab -->
+  <nav class="tabbar">
+    <div class="tab active" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span id="tabHome">首页</span></div>
+    <div class="tab" data-view="alarms"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2 6 4.5M15 2l3 2.5"/></svg><span id="tabAlarms">闹钟</span></div>
+    <div class="tab" data-view="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="tabCalendar">日历</span></div>
+    <div class="tab" data-view="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span id="tabStats">统计</span></div>
+    <div class="tab" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1-2.8-2.8.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H3v-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1 2.8-2.8.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2.8 2.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21v4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span id="tabSettings">设置</span></div>
+  </nav>
+
+  <!-- 添加闹钟 Sheet -->
+  <div class="overlay" id="alarmSheet">
+    <div class="sheet">
+      <h2 id="sheetTitle">添加闹钟</h2>
+      <div class="formrow"><span id="lblTime">时间</span><input type="time" id="inpTime" value="07:00"></div>
+      <div class="formrow"><span id="lblLabel">标签</span><input type="text" id="inpLabel" value="起床"></div>
+      <div class="formrow"><span id="lblRepeat">重复</span><div class="daypick" id="dayPick"></div></div>
+      <button class="btn-primary" id="saveAlarm">保存</button>
+      <button class="btn-ghost btn-danger" id="delAlarm" style="display:none">删除闹钟</button>
+      <button class="btn-ghost" id="cancelAlarm">取消</button>
+    </div>
+  </div>
+
+  <!-- 任务选择 Modal -->
+  <div class="modal" id="chooseModal">
+    <div class="modal-box">
+      <div class="m-ico">💪</div>
+      <h2 id="chooseTitle">选一个起床任务</h2>
+      <p id="chooseDesc">完成任务才算打卡成功，赶走瞌睡虫～</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+        <button class="task-opt" id="optPushup">
+          <span class="to-ico">💪</span>
+          <span class="to-info"><b id="optPushupT">俯卧撑挑战</b><small id="optPushupS">相机识别 · 做满 25 个</small></span>
+          <span class="to-arrow">›</span>
+        </button>
+        <button class="task-opt" id="optSquat">
+          <span class="to-ico">🦵</span>
+          <span class="to-info"><b id="optSquatT">深蹲挑战</b><small id="optSquatS">相机识别 · 做满 20 个</small></span>
+          <span class="to-arrow">›</span>
+        </button>
+        <button class="task-opt" id="optMath">
+          <span class="to-ico">🧠</span>
+          <span class="to-info"><b id="optMathT">算术题（备用）</b><small id="optMathS">没有相机时用</small></span>
+          <span class="to-arrow">›</span>
+        </button>
+      </div>
+      <button class="btn-ghost" id="chooseCancel">取消</button>
+    </div>
+  </div>
+
+  <!-- 起床任务 Modal -->
+  <div class="modal" id="taskModal">
+    <div class="modal-box">
+      <div class="m-ico">🧠</div>
+      <h2 id="taskTitle">起床任务</h2>
+      <p id="taskDesc">算对这道题才能打卡成功，赶走瞌睡虫～</p>
+      <div class="math-q" id="mathQ">7 + 8 = ?</div>
+      <input type="number" class="math-in" id="mathInput" inputmode="numeric" placeholder="?">
+      <div class="math-err" id="mathErr"></div>
+      <div class="modal-btns">
+        <button class="btn-second" id="taskCancel">稍后</button>
+        <button class="btn-primary" id="taskSubmit">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 打卡成功 Modal -->
+  <div class="modal" id="successModal">
+    <div class="modal-box">
+      <div class="m-ico">🎉</div>
+      <h2 id="successTitle">打卡成功！</h2>
+      <p id="successDesc">又是元气满满的一天</p>
+      <div style="font-size:44px;font-weight:800;color:var(--fire);margin:8px 0">🔥 <span id="successStreak">1</span></div>
+      <button class="btn-primary" id="successOk">好的</button>
+    </div>
+  </div>
+
+  <!-- 响铃全屏 -->
+  <div class="ring" id="ringScreen">
+    <div class="r-ico">⏰</div>
+    <div class="r-time" id="ringTime">07:00</div>
+    <div class="r-label" id="ringLabel">该起床啦！</div>
+    <div class="r-actions">
+      <button class="snooze" id="snoozeBtn">贪睡5分钟</button>
+      <button class="stop" id="stopBtn">起床打卡</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- MediaPipe 姿态识别（本地离线） + 运动检测模块 -->
+<script src="mediapipe/vision_global.js"></script>
+<script src="workout.js"></script>
+<script>
+/* ==================== 状态与存储 ==================== */
+const STORE_KEY='zaoqileme_v1';
+const defaultState={
+  lang:'zh-CN',
+  alarms:[{id:1,time:'07:00',label:'起床',repeat:[0,1,2,3,4,5,6],enabled:true,task:true}],
+  checkins:{
+    '2026-11-24':'06:38','2026-11-25':'06:52','2026-11-26':'06:30','2026-11-27':'07:01'
+  },
+  settings:{sound:'默认',vibrate:true,taskType:'pushup',target:25}
+};
+let state=loadState();
+let calCursor=new Date();
+let ringingAlarm=null;
+let snoozeTimer=null;
+let currentTaskAnswer=0;
+let taskCallback=null;
+let lastRingKey='';
+let audioCtx=null;
+
+function loadState(){
+  try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(s&&s.alarms)return s}catch(e){}
+  return JSON.parse(JSON.stringify(defaultState));
+}
+function saveState(){localStorage.setItem(STORE_KEY,JSON.stringify(state))}
+
+/* ==================== 多语言 ==================== */
+const I18N={
+  'zh-CN':{
+    appName:'早起了么',appSlogan:'起床闹钟 · 专治赖床',streakUnit:'天连续',
+    dateSub:'今天也要元气满满地起床呀',checkin:'起床打卡',clickStart:'点击开始',checkedIn:'已打卡',notChecked:'今天还没有打卡',
+    weekTitle:'本周记录',statTotal:'累计早起',statWeek:'本周早起',statBest:'最长连续',next:'下一个',
+    daily:'每天',workday:'工作日',weekend:'周末',none:'无',alarmOn:'闹钟已开启',alarmOff:'闹钟已关闭',
+    alarmsTitle:'我的闹钟',alarmsSub:'设好时间，明早准时叫你起床',addAlarm:'＋ 添加闹钟',editAlarm:'编辑闹钟',
+    time:'时间',label:'标签',repeat:'重复',save:'保存',cancel:'取消',del:'删除闹钟',getUp:'起床',
+    calTitle:'打卡日历',calSub:'每一天早起都值得被记录',monthCount:'本月早起',rate:'本月达标率',maxStreak:'最长连击',
+    ok:'已早起',today:'今天',statsTitle:'数据统计',statsSub:'坚持的力量，看得见',curStreak:'当前连续早起',
+    keepGoing:'继续保持，别断掉哦！',overview:'总览',totalDays:'累计打卡天数',avgTime:'平均起床时间',
+    bestStreak:'历史最长连续',rate30:'近30天达标率',weekBar:'本周每天早起情况',
+    settings:'设置',settingsSub:'按你的习惯来调整',language:'语言 / Language',notif:'通知权限',clickOpen:'点击开启',
+    opened:'已开启',sound:'铃声',default:'默认',vibrate:'震动提醒',task:'起床任务',easyMath:'简单算术',
+    export:'导出打卡数据',clear:'清空所有数据',aboutVer:'版本 1.0 · 自己做的越狱版',
+    home:'首页',alarms:'闹钟',calendar:'日历',stats:'统计',
+    taskTitle:'起床任务',taskDesc:'算对这道题才能打卡成功，赶走瞌睡虫～',later:'稍后',confirm:'确认',
+    successTitle:'打卡成功！',successDesc:'又是元气满满的一天',okBtn:'好的',
+    ringLabel:'该起床啦！',snooze:'贪睡5分钟',stop:'起床打卡',
+    times:'天',wrong:'答错了，再想想～',alreadyToday:'今天已经打过卡啦',needNotif:'请在设置里开启通知权限',
+    confirmClear:'确定清空所有打卡数据和闹钟吗？',exported:'数据已导出',weekPrefix:'周',
+    sumPrefix:'已连续早起',sumSuffix:'天，坚持就是胜利！',zeroDesc:'明天开始记录你的第一次早起吧！',
+    chooseTitle:'选一个起床任务',chooseDesc:'完成任务才算打卡成功，赶走瞌睡虫～',
+    optPushup:'俯卧撑挑战',optPushupS:'相机识别 · 做满 25 个',optSquat:'深蹲挑战',optSquatS:'相机识别 · 做满 20 个',
+    optMath:'算术题（备用）',optMathS:'没有相机时用',chooseCancel:'取消',
+    taskType:'默认起床任务',targetLabel:'目标次数',pushup:'俯卧撑',squat:'深蹲',math:'算术题',
+    woTitlePushup:'俯卧撑挑战',woTitleSquat:'深蹲挑战',woSub:'做满 {n} 个才能打卡',
+    woNoPerson:'没看到人，请让自己完整入镜',woHint:'侧身对手机，手臂/腿部完整入镜更易识别',
+    woLoading:'正在加载识别模型…',woCamera:'正在打开相机…',woCameraErr:'相机或模型加载失败，请改用算术题',
+  },
+  'zh-TW':{
+    appName:'早起了麼',appSlogan:'起床鬧鐘 · 專治賴床',streakUnit:'天連續',
+    dateSub:'今天也要元氣滿滿地起床呀',checkin:'起床打卡',clickStart:'點擊開始',checkedIn:'已打卡',notChecked:'今天還沒有打卡',
+    weekTitle:'本週記錄',statTotal:'累計早起',statWeek:'本週早起',statBest:'最長連續',next:'下一個',
+    daily:'每天',workday:'工作日',weekend:'週末',none:'無',alarmOn:'鬧鐘已開啟',alarmOff:'鬧鐘已關閉',
+    alarmsTitle:'我的鬧鐘',alarmsSub:'設好時間，明早準時叫你起床',addAlarm:'＋ 添加鬧鐘',editAlarm:'編輯鬧鐘',
+    time:'時間',label:'標籤',repeat:'重複',save:'儲存',cancel:'取消',del:'刪除鬧鐘',getUp:'起床',
+    calTitle:'打卡日曆',calSub:'每一天早起都值得被記錄',monthCount:'本月早起',rate:'本月達標率',maxStreak:'最長連擊',
+    ok:'已早起',today:'今天',statsTitle:'數據統計',statsSub:'堅持的力量，看得見',curStreak:'當前連續早起',
+    keepGoing:'繼續保持，別斷掉哦！',overview:'總覽',totalDays:'累計打卡天數',avgTime:'平均起床時間',
+    bestStreak:'歷史最長連續',rate30:'近30天達標率',weekBar:'本週每天早起情況',
+    settings:'設定',settingsSub:'依照你的習慣調整',language:'語言 / Language',notif:'通知權限',clickOpen:'點擊開啟',
+    opened:'已開啟',sound:'鈴聲',default:'預設',vibrate:'震動提醒',task:'起床任務',easyMath:'簡單算術',
+    export:'匯出打卡數據',clear:'清空所有數據',aboutVer:'版本 1.0 · 自己做的越獄版',
+    home:'首頁',alarms:'鬧鐘',calendar:'日曆',stats:'統計',
+    taskTitle:'起床任務',taskDesc:'算對這題才能打卡成功，趕走瞌睡蟲～',later:'稍後',confirm:'確認',
+    successTitle:'打卡成功！',successDesc:'又是元氣滿滿的一天',okBtn:'好的',
+    ringLabel:'該起床啦！',snooze:'貪睡5分鐘',stop:'起床打卡',
+    times:'天',wrong:'答錯了，再想想～',alreadyToday:'今天已經打過卡啦',needNotif:'請在設定裡開啟通知權限',
+    confirmClear:'確定清空所有打卡數據和鬧鐘嗎？',exported:'數據已匯出',weekPrefix:'週',
+    sumPrefix:'已連續早起',sumSuffix:'天，堅持就是勝利！',zeroDesc:'明天開始記錄你的第一次早起吧！',
+    chooseTitle:'選一個起床任務',chooseDesc:'完成任務才算打卡成功，趕走瞌睡蟲～',
+    optPushup:'伏地挺身挑戰',optPushupS:'相機辨識 · 做滿 25 個',optSquat:'深蹲挑戰',optSquatS:'相機辨識 · 做滿 20 個',
+    optMath:'算術題（備用）',optMathS:'沒有相機時用',chooseCancel:'取消',
+    taskType:'預設起床任務',targetLabel:'目標次數',pushup:'伏地挺身',squat:'深蹲',math:'算術題',
+    woTitlePushup:'伏地挺身挑戰',woTitleSquat:'深蹲挑戰',woSub:'做滿 {n} 個才能打卡',
+    woNoPerson:'沒看到人，請讓自己完整入鏡',woHint:'側身對手機，手臂/腿部完整入鏡更易辨識',
+    woLoading:'正在載入辨識模型…',woCamera:'正在開啟相機…',woCameraErr:'相機或模型載入失敗，請改用算術題',
+  },
+  'en':{
+    appName:'UpYet',appSlogan:'Wake-up alarm · Beat oversleeping',streakUnit:'day streak',
+    dateSub:'Start your day with energy!',checkin:'Check In',clickStart:'Tap to start',checkedIn:'Checked in',notChecked:'Not checked in today',
+    weekTitle:'This Week',statTotal:'Total',statWeek:'This Week',statBest:'Best Streak',next:'Next',
+    daily:'Every day',workday:'Weekdays',weekend:'Weekends',none:'None',alarmOn:'Alarm on',alarmOff:'Alarm off',
+    alarmsTitle:'My Alarms',alarmsSub:'Set a time, wake up on time',addAlarm:'＋ Add Alarm',editAlarm:'Edit Alarm',
+    time:'Time',label:'Label',repeat:'Repeat',save:'Save',cancel:'Cancel',del:'Delete Alarm',getUp:'Wake up',
+    calTitle:'Check-in Calendar',calSub:'Every early rise deserves a record',monthCount:'This Month',rate:'Monthly Rate',maxStreak:'Max Streak',
+    ok:'Early',today:'Today',statsTitle:'Statistics',statsSub:'See your progress',curStreak:'Current streak',
+    keepGoing:'Keep it up!',overview:'Overview',totalDays:'Total check-ins',avgTime:'Average wake time',
+    bestStreak:'Best streak ever',rate30:'30-day rate',weekBar:'This week by day',
+    settings:'Settings',settingsSub:'Customize your habits',language:'Language / 语言',notif:'Notifications',clickOpen:'Tap to enable',
+    opened:'Enabled',sound:'Sound',default:'Default',vibrate:'Vibrate',task:'Wake task',easyMath:'Easy math',
+    export:'Export data',clear:'Clear all data',aboutVer:'Version 1.0 · Jailbreak build',
+    home:'Home',alarms:'Alarms',calendar:'Calendar',stats:'Stats',
+    taskTitle:'Wake-up Task',taskDesc:'Solve the math to check in and shake off sleepiness',later:'Later',confirm:'Confirm',
+    successTitle:'Checked in!',successDesc:'Another energetic day',okBtn:'OK',
+    ringLabel:'Time to wake up!',snooze:'Snooze 5min',stop:'Check in',
+    times:'days',wrong:'Wrong, try again~',alreadyToday:'Already checked in today',needNotif:'Please enable notifications in settings',
+    confirmClear:'Clear all check-in data and alarms?',exported:'Data exported',weekPrefix:'',
+    sumPrefix:'Streak of ',sumSuffix:' days, keep going!',zeroDesc:'Start your first early rise tomorrow!',
+    chooseTitle:'Pick a wake-up task',chooseDesc:'Finish the task to check in and shake off sleepiness',
+    optPushup:'Push-up challenge',optPushupS:'Camera tracking · do 25 reps',optSquat:'Squat challenge',optSquatS:'Camera tracking · do 20 reps',
+    optMath:'Math (backup)',optMathS:'Use when no camera',chooseCancel:'Cancel',
+    taskType:'Default task',targetLabel:'Target reps',pushup:'Push-ups',squat:'Squats',math:'Math',
+    woTitlePushup:'Push-up challenge',woTitleSquat:'Squat challenge',woSub:'Do {n} reps to check in',
+    woNoPerson:'No person detected, step into view',woHint:'Turn sideways, keep arms/legs fully visible',
+    woLoading:'Loading recognition model…',woCamera:'Opening camera…',woCameraErr:'Camera or model failed, please use math',
+  }
+};
+function t(key){return (I18N[state.lang]||I18N['zh-CN'])[key]||key}
+
+/* ==================== 工具函数 ==================== */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function parseTime(s){const[a,b]=s.split(':').map(Number);return a*60+b}
+function formatTime(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
+
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+
+/* 连续天数：从今天（若今天已打卡）或昨天往前数 */
+function getStreak(){
+  const keys=Object.keys(state.checkins).sort().reverse();
+  if(!keys.length)return 0;
+  const d=new Date();
+  let start=null;
+  if(state.checkins[todayKey()]){start=new Date(d)}
+  else{
+    const y=new Date(d);y.setDate(y.getDate()-1);
+    if(state.checkins[dateKey(y)])start=y;
+  }
+  if(!start)return 0;
+  let n=0,cur=new Date(start);
+  while(state.checkins[dateKey(cur)]){n++;cur.setDate(cur.getDate()-1)}
+  return n;
+}
+function getBestStreak(){
+  const keys=Object.keys(state.checkins).sort();
+  let best=0,cur=0,prev=null;
+  keys.forEach(k=>{
+    const d=new Date(k+'T00:00:00');
+    if(prev){const diff=Math.round((d-prev)/86400000);cur=diff===1?cur+1:1}else cur=1;
+    best=Math.max(best,cur);prev=d;
+  });
+  return best;
+}
+
+/* ==================== 渲染：时钟/日期 ==================== */
+function tick(){
+  const d=new Date();
+  $('sbTime').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  $('bigTime').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<span class="sec">:'+pad(d.getSeconds())+'</span>';
+  checkAlarm(d);
+}
+function renderDate(){
+  const d=new Date();
+  const wd=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  $('dateMain').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 '+wd;
+  $('dateSub').textContent=t('dateSub');
+}
+
+/* ==================== 渲染：首页 ==================== */
+function renderHome(){
+  const streak=getStreak();
+  $('streakNum').textContent=streak;
+  $('streakUnit').textContent=t('streakUnit');
+  const checked=!!state.checkins[todayKey()];
+  const btn=$('checkinBtn');
+  btn.classList.toggle('done',checked);
+  $('orbIcon').textContent=checked?'✅':'🌅';
+  $('orbLabel').textContent=checked?t('checkedIn'):t('checkin');
+  $('orbSub').textContent=checked?state.checkins[todayKey()]:t('clickStart');
+  const ts=$('todayStatus');ts.classList.toggle('ok',checked);
+  $('todayStatusText').textContent=checked?(t('checkedIn')+' · '+state.checkins[todayKey()]):t('notChecked');
+
+  // 数据卡
+  $('statTotal').textContent=Object.keys(state.checkins).length;
+  $('statWeek').textContent=weekCheckinCount();
+  $('statBest').textContent=getBestStreak();
+  $('statTotalL').textContent=t('statTotal');
+  $('statWeekL').textContent=t('statWeek');
+  $('statBestL').textContent=t('statBest');
+
+  renderWeekStrip();
+  renderNextAlarm();
+}
+function weekCheckinCount(){
+  const d=new Date();const monday=new Date(d);monday.setDate(d.getDate()-((d.getDay()+6)%7));
+  let n=0;for(let i=0;i<7;i++){const x=new Date(monday);x.setDate(monday.getDate()+i);if(state.checkins[dateKey(x)])n++}
+  return n;
+}
+function renderWeekStrip(){
+  const d=new Date();const monday=new Date(d);monday.setDate(d.getDate()-((d.getDay()+6)%7));
+  const names=['一','二','三','四','五','六','日'];
+  let html='';
+  for(let i=0;i<7;i++){
+    const x=new Date(monday);x.setDate(monday.getDate()+i);
+    const k=dateKey(x),ck=!!state.checkins[k],isToday=k===todayKey();
+    html+=`<div class="wday ${ck?'checked':''} ${isToday?'today':''}">
+      <span class="wd-name">${names[i]}</span>
+      <div class="wd-num"><span>${x.getDate()}</span></div>
+      <span class="wd-mark"></span></div>`;
+  }
+  $('weekdays').innerHTML=html;
+  $('weekTitle').textContent=t('weekTitle');
+  $('weekCount').textContent=weekCheckinCount()+' / 7 '+t('times');
+}
+
+/* ==================== 渲染：闹钟列表 ==================== */
+function repeatText(rep){
+  if(rep.length===7)return t('daily');
+  if(rep.length===0)return t('none');
+  if(rep.join(',')==='1,2,3,4,5')return t('workday');
+  if(rep.join(',')==='0,6')return t('weekend');
+  const names=['日','一','二','三','四','五','六'];
+  return t('weekPrefix')+rep.map(n=>names[n]).join('、');
+}
+function renderAlarms(){
+  const list=$('alarmList');
+  if(!state.alarms.length){list.innerHTML='<div style="text-align:center;color:var(--sub);font-size:12px;padding:30px 0">'+t('none')+'</div>';return}
+  list.innerHTML=state.alarms.map(a=>`
+    <div class="alarm-card ${a.enabled?'':'off'}" data-id="${a.id}">
+      <div class="ac-time">${a.time}</div>
+      <div class="ac-info">
+        <div class="ac-label">${a.label} ${a.task?'<span class="ac-task">🧩任务</span>':''}</div>
+        <div class="ac-repeat">${repeatText(a.repeat)} · ${a.enabled?t('alarmOn'):t('alarmOff')}</div>
+      </div>
+      <div class="switch ${a.enabled?'on':''}" data-toggle="${a.id}"></div>
+    </div>`).join('');
+  $('alarmsTitle').textContent=t('alarmsTitle');
+  $('alarmsSub').textContent=t('alarmsSub');
+  $('addAlarmBtn').textContent=t('addAlarm');
+}
+function renderNextAlarm(){
+  const enabled=state.alarms.filter(a=>a.enabled);
+  if(!enabled.length){$('naTime').textContent='--:--';$('naDesc').textContent=t('none');return}
+  const a=enabled[0];
+  $('naTime').textContent=a.time;
+  $('naDesc').textContent=a.label+' · '+repeatText(a.repeat);
+  $('naTag').textContent=t('next');
+}
+
+/* ==================== 渲染：日历 ==================== */
+function renderCalendar(){
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $('calMonth').textContent=(state.lang==='en')?(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+y):(y+'年'+(m+1)+'月');
+  const first=new Date(y,m,1);const start=(first.getDay()+6)%7; // 周一开头
+  const days=new Date(y,m+1,0).getDate();
+  const wdNames=state.lang==='en'?['M','T','W','T','F','S','S']:['一','二','三','四','五','六','日'];
+  let html=wdNames.map(w=>`<div class="cal-wd">${w}</div>`).join('');
+  const prevDays=new Date(y,m,0).getDate();
+  for(let i=0;i<start;i++)html+=`<div class="cal-day out">${prevDays-start+1+i}</div>`;
+  for(let d=1;d<=days;d++){
+    const k=y+'-'+pad(m+1)+'-'+pad(d);
+    const ck=!!state.checkins[k],isToday=k===todayKey();
+    html+=`<div class="cal-day ${ck?'checked':''} ${isToday?'today':''}">${d}${ck?'<span class="cd-fire">🔥</span>':''}</div>`;
+  }
+  const total=start+days;const trail=(7-total%7)%7;
+  for(let i=1;i<=trail;i++)html+=`<div class="cal-day out">${i}</div>`;
+  $('calGrid').innerHTML=html;
+
+  // 本月统计
+  let cnt=0;for(const k in state.checkins){if(k.startsWith(y+'-'+pad(m+1)+'-'))cnt++}
+  $('calMonthCount').textContent=cnt;
+  $('calRate').textContent=Math.round(cnt/days*100)+'%';
+  $('calMaxStreak').textContent=getBestStreak();
+  $('calMonthL').textContent=t('monthCount');$('calRateL').textContent=t('rate');$('calMaxL').textContent=t('maxStreak');
+  $('calTitle').textContent=t('calTitle');$('calSub').textContent=t('calSub');
+  $('legOK').textContent=t('ok');$('legToday').textContent=t('today');
+}
+
+/* ==================== 渲染：统计 ==================== */
+function renderStats(){
+  $('statsTitle').textContent=t('statsTitle');$('statsSub').textContent=t('statsSub');
+  const streak=getStreak();
+  $('sumLabel').textContent=t('curStreak');
+  $('sumStreak').textContent=streak;
+  $('sumDesc').textContent=streak>0?t('keepGoing'):t('zeroDesc');
+
+  const times=Object.values(state.checkins).map(parseTime).filter(n=>!isNaN(n));
+  const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null;
+  // 近30天达标率（早起定义为 8:00 前打卡）
+  let in30=0,early=0;
+  for(let i=0;i<30;i++){const d=new Date();d.setDate(d.getDate()-i);const v=state.checkins[dateKey(d)];if(v){in30++;if(parseTime(v)<480)early++}}
+
+  $('overviewTitle').textContent=t('overview');
+  $('tTotal').textContent=t('totalDays');$('vTotal').textContent=Object.keys(state.checkins).length+' '+t('times');
+  $('tEarly').textContent=t('avgTime');$('vEarly').textContent=avg?formatTime(avg):'--:--';
+  $('tBest').textContent=t('bestStreak');$('vBest').textContent=getBestStreak()+' '+t('times');
+  $('tRate').textContent=t('rate30');$('vRate').textContent=(in30?Math.round(early/in30*100):0)+'%';
+
+  // 本周柱状
+  $('weekBarTitle').textContent=t('weekBar');
+  const d=new Date();const monday=new Date(d);monday.setDate(d.getDate()-((d.getDay()+6)%7));
+  const names=state.lang==='en'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['一','二','三','四','五','六','日'];
+  let html='';
+  for(let i=0;i<7;i++){
+    const x=new Date(monday);x.setDate(monday.getDate()+i);
+    const v=state.checkins[dateKey(x)];
+    let pct=0;if(v){const tm=parseTime(v);pct=Math.max(10,Math.min(100,Math.round((520-tm)/240*100)))}
+    html+=`<div class="barrow"><span class="bl">${t('weekPrefix')}${names[i]}</span><div class="bt"><i style="width:${pct}%"></i></div><span class="bv">${v?v:'—'}</span></div>`;
+  }
+  $('weekBars').innerHTML=html;
+}
+
+/* ==================== 渲染：设置 ==================== */
+function renderSettings(){
+  $('settingsTitle').textContent=t('settings');$('settingsSub').textContent=t('settingsSub');
+  $('langLabel').textContent=t('language');$('notifLabel').textContent=t('notif');
+  $('soundLabel').textContent=t('sound');$('vibrateLabel').textContent=t('vibrate');$('taskLabel').textContent=t('taskType');
+  $('exportLabel').textContent=t('export');$('clearLabel').textContent=t('clear');
+  $('targetLabel').textContent=t('targetLabel');
+  $('aboutVer').textContent=t('aboutVer');
+  $('soundVal').textContent=state.settings.sound;
+  const tt=state.settings.taskType||'pushup';
+  $('taskVal').textContent=t(tt==='pushup'?'pushup':tt==='squat'?'squat':'math');
+  $('targetVal').textContent=state.settings.target||25;
+  $('vibrateSw').classList.toggle('on',state.settings.vibrate);
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.lang===state.lang));
+  $('notifVal').textContent=(typeof Notification!=='undefined'&&Notification.permission==='granted')?t('opened'):t('clickOpen');
+  $('tabHome').textContent=t('home');$('tabAlarms').textContent=t('alarms');$('tabCalendar').textContent=t('calendar');
+  $('tabStats').textContent=t('stats');$('tabSettings').textContent=t('settings');
+}
+
+function renderAll(){renderDate();renderHome();renderAlarms();renderCalendar();renderStats();renderSettings()}
+
+/* ==================== 起床任务 ==================== */
+function genMath(){
+  const a=Math.floor(Math.random()*8)+3,b=Math.floor(Math.random()*8)+2;
+  const plus=Math.random()>.4;
+  currentTaskAnswer=plus?a+b:a-b;
+  $('mathQ').textContent=a+(plus?' + ':' − ')+b+' = ?';
+  $('mathInput').value='';$('mathErr').textContent='';
+}
+function openTask(cb){
+  taskCallback=cb;genMath();
+  $('taskTitle').textContent=t('taskTitle');$('taskDesc').textContent=t('taskDesc');
+  $('taskCancel').textContent=t('later');$('taskSubmit').textContent=t('confirm');
+  $('taskModal').classList.add('show');
+  setTimeout(()=>$('mathInput').focus(),200);
+}
+function submitTask(){
+  if(Number($('mathInput').value)===currentTaskAnswer){
+    $('taskModal').classList.remove('show');
+    if(taskCallback)taskCallback(true);
+  }else{$('mathErr').textContent=t('wrong');$('mathInput').select()}
+}
+
+/* 任务选择弹窗 */
+function openChoose(){
+  $('chooseTitle').textContent=t('chooseTitle');
+  $('chooseDesc').textContent=t('chooseDesc');
+  const tgt=state.settings.target||25;
+  $('optPushupT').textContent=t('optPushup');
+  $('optPushupS').textContent=t('optPushupS').replace('25',tgt);
+  $('optSquatT').textContent=t('optSquat');
+  $('optSquatS').textContent=t('optSquatS').replace('20',Math.max(10,tgt-5));
+  $('optMathT').textContent=t('optMath');
+  $('optMathS').textContent=t('optMathS');
+  $('chooseCancel').textContent=t('chooseCancel');
+  $('chooseModal').classList.add('show');
+}
+function closeChoose(){$('chooseModal').classList.remove('show')}
+
+/* 运动检测任务 */
+function startWorkout(type){
+  closeChoose();
+  const tgt=type==='pushup'?(state.settings.target||25):Math.max(10,(state.settings.target||25)-5);
+  const title=type==='pushup'?t('woTitlePushup'):t('woTitleSquat');
+  const w=window.WorkoutTask;
+  if(!w){
+    toast(t('woCameraErr'));
+    setTimeout(()=>openTask(ok=>{if(ok)finishCheckin()}),300);
+    return;
+  }
+  w.start({
+    type:type,
+    target:tgt,
+    title:title,
+    subtitle:t('woSub').replace('{n}',tgt),
+    noPersonText:t('woNoPerson'),
+    hint:t('woHint'),
+    onComplete:()=>finishCheckin(),
+    onCancel:()=>{},
+    onError:(msg)=>{
+      toast(t('woCameraErr'));
+      setTimeout(()=>openTask(ok=>{if(ok)finishCheckin()}),400);
+    }
+  });
+}
+
+/* ==================== 打卡逻辑 ==================== */
+function doCheckin(){
+  if(state.checkins[todayKey()]){toast(t('alreadyToday'));return}
+  openChoose();
+}
+function finishCheckin(){
+  const d=new Date();
+  state.checkins[todayKey()]=pad(d.getHours())+':'+pad(d.getMinutes());
+  saveState();
+  $('successStreak').textContent=getStreak();
+  $('successTitle').textContent=t('successTitle');$('successDesc').textContent=t('successDesc');$('successOk').textContent=t('okBtn');
+  $('successModal').classList.add('show');
+  stopRinging();
+  renderAll();
+  beep();
+}
+
+/* ==================== 闹钟逻辑 ==================== */
+function checkAlarm(d){
+  const hm=pad(d.getHours())+':'+pad(d.getMinutes());
+  const wd=d.getDay();
+  state.alarms.forEach(a=>{
+    if(!a.enabled)return;
+    if(!a.repeat.includes(wd))return;
+    const key=todayKey()+'-'+a.id;
+    if(a.time===hm && lastRingKey!==key && !state.checkins[todayKey()]){
+      lastRingKey=key;
+      triggerRing(a);
+    }
+  });
+}
+function triggerRing(a){
+  ringingAlarm=a;
+  $('ringTime').textContent=a.time;
+  $('ringLabel').textContent=a.label+' · '+t('ringLabel');
+  $('snoozeBtn').textContent=t('snooze');$('stopBtn').textContent=t('stop');
+  $('ringScreen').classList.add('show');
+  beep(true);
+  sendNotification(a.label+' · '+t('ringLabel'));
+  if(state.settings.vibrate&&navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
+}
+function stopRinging(){
+  $('ringScreen').classList.remove('show');ringingAlarm=null;
+  clearTimeout(snoozeTimer);
+}
+function snooze(){
+  stopRinging();
+  toast(t('snooze'));
+  snoozeTimer=setTimeout(()=>{if(ringingAlarm===null)triggerRing(ringingAlarm||{time:pad(new Date().getHours())+':'+pad(new Date().getMinutes()),label:t('getUp')})},5*60*1000);
+}
+function beep(loop=false){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const play=()=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(()=>{g.gain.value=0;o.stop()},400)};
+    play();if(loop){let n=0;const iv=setInterval(()=>{play();if(++n>=6||!ringingAlarm)clearInterval(iv)},800)}
+  }catch(e){}
+}
+function sendNotification(body){
+  if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+  try{new Notification(t('appName'),{body,icon:'',sound:'default'})}catch(e){}
+}
+function requestNotif(){
+  if(typeof Notification==='undefined'){toast(t('needNotif'));return}
+  Notification.requestPermission().then(p=>{
+    $('notifVal').textContent=p==='granted'?t('opened'):t('clickOpen');
+    if(p==='granted')registerCapacitorNotifications();
+  });
+}
+function registerCapacitorNotifications(){
+  // Capacitor LocalNotifications 插件（打包后生效）
+  try{
+    const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+    if(!LN)return;
+    LN.requestPermission();
+    const wdMap={0:'sun',1:'mon',2:'tue',3:'wed',4:'thu',5:'fri',6:'sat'};
+    const schedule=state.alarms.filter(a=>a.enabled).flatMap(a=>a.repeat.map(day=>({
+      title:t('appName'),body:a.label+' · '+t('ringLabel'),
+      schedule:{hour:Number(a.time.split(':')[0]),minute:Number(a.time.split(':')[1]),weekday:wdMap[day]}
+    })));
+    LN.schedule({notifications:schedule});
+  }catch(e){console.log('LocalNotifications not available',e)}
+}
+
+/* ==================== 闹钟编辑 Sheet ==================== */
+let editingAlarmId=null,editRepeat=[1,2,3,4,5,6,0];
+function openAlarmSheet(a){
+  editingAlarmId=a?a.id:null;
+  $('sheetTitle').textContent=a?t('editAlarm'):t('alarmsTitle').replace('我的','');
+  $('inpTime').value=a?a.time:'07:00';
+  $('inpLabel').value=a?a.label:t('getUp');
+  editRepeat=a?[...a.repeat]:[0,1,2,3,4,5,6];
+  renderDayPick();
+  $('saveAlarm').textContent=t('save');$('cancelAlarm').textContent=t('cancel');
+  $('delAlarm').style.display=a?'block':'none';$('delAlarm').textContent=t('del');
+  $('lblTime').textContent=t('time');$('lblLabel').textContent=t('label');$('lblRepeat').textContent=t('repeat');
+  if(a)$('sheetTitle').textContent=t('editAlarm');
+  $('alarmSheet').classList.add('show');
+}
+function renderDayPick(){
+  const names=['日','一','二','三','四','五','六'];
+  $('dayPick').innerHTML=names.map((n,i)=>`<button data-day="${i}" class="${editRepeat.includes(i)?'on':''}">${n}</button>`).join('');
+}
+function saveAlarm(){
+  const time=$('inpTime').value||'07:00',label=$('inpLabel').value||t('getUp');
+  if(editingAlarmId){
+    const a=state.alarms.find(x=>x.id===editingAlarmId);
+    if(a){a.time=time;a.label=label;a.repeat=[...editRepeat]}
+  }else{
+    state.alarms.push({id:Date.now(),time,label,repeat:[...editRepeat],enabled:true,task:true});
+  }
+  saveState();$('alarmSheet').classList.remove('show');renderAlarms();renderNextAlarm();registerCapacitorNotifications();
+}
+function deleteAlarm(){
+  state.alarms=state.alarms.filter(x=>x.id!==editingAlarmId);
+  saveState();$('alarmSheet').classList.remove('show');renderAlarms();renderNextAlarm();
+}
+
+/* ==================== 事件绑定 ==================== */
+function bind(){
+  document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    tab.classList.add('active');$('view-'+tab.dataset.view).classList.add('active');
+    if(tab.dataset.view==='calendar')renderCalendar();
+    if(tab.dataset.view==='stats')renderStats();
+  }));
+  $('checkinBtn').addEventListener('click',doCheckin);
+  $('taskSubmit').addEventListener('click',submitTask);
+  $('taskCancel').addEventListener('click',()=>$('taskModal').classList.remove('show'));
+  $('mathInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitTask()});
+  $('successOk').addEventListener('click',()=>$('successModal').classList.remove('show'));
+  // 任务选择
+  $('chooseCancel').addEventListener('click',closeChoose);
+  $('optPushup').addEventListener('click',()=>startWorkout('pushup'));
+  $('optSquat').addEventListener('click',()=>startWorkout('squat'));
+  $('optMath').addEventListener('click',()=>{closeChoose();openTask(ok=>{if(ok)finishCheckin()})});
+  // 设置：任务类型 / 目标次数
+  $('taskTypeRow').addEventListener('click',()=>{
+    const cur=state.settings.taskType||'pushup';
+    const next=cur==='pushup'?'squat':cur==='squat'?'math':'pushup';
+    state.settings.taskType=next;saveState();renderSettings();
+  });
+  $('targetMinus').addEventListener('click',()=>{
+    state.settings.target=Math.max(5,(state.settings.target||25)-5);saveState();renderSettings();
+  });
+  $('targetPlus').addEventListener('click',()=>{
+    state.settings.target=Math.min(100,(state.settings.target||25)+5);saveState();renderSettings();
+  });
+
+  $('addAlarmBtn').addEventListener('click',()=>openAlarmSheet(null));
+  $('saveAlarm').addEventListener('click',saveAlarm);
+  $('delAlarm').addEventListener('click',deleteAlarm);
+  $('cancelAlarm').addEventListener('click',()=>$('alarmSheet').classList.remove('show'));
+  $('alarmList').addEventListener('click',e=>{
+    const sw=e.target.closest('[data-toggle]');
+    if(sw){const a=state.alarms.find(x=>x.id==sw.dataset.toggle);if(a){a.enabled=!a.enabled;saveState();renderAlarms();renderNextAlarm();registerCapacitorNotifications()}return}
+    const card=e.target.closest('.alarm-card');
+    if(card){const a=state.alarms.find(x=>x.id==card.dataset.id);if(a)openAlarmSheet(a)}
+  });
+  $('dayPick').addEventListener('click',e=>{
+    const b=e.target.closest('[data-day]');if(!b)return;
+    const day=Number(b.dataset.day);
+    if(editRepeat.includes(day))editRepeat=editRepeat.filter(x=>x!==day);else editRepeat.push(day);
+    renderDayPick();
+  });
+
+  $('calPrev').addEventListener('click',()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCalendar()});
+  $('calNext').addEventListener('click',()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCalendar()});
+
+  $('langSeg').addEventListener('click',e=>{
+    const b=e.target.closest('[data-lang]');if(!b)return;
+    state.lang=b.dataset.lang;saveState();renderAll();
+  });
+  $('notifRow').addEventListener('click',requestNotif);
+  $('vibrateSw').addEventListener('click',()=>{state.settings.vibrate=!state.settings.vibrate;saveState();renderSettings()});
+  $('exportRow').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zaoqileme-data.json';a.click();toast(t('exported'));
+  });
+  $('clearRow').addEventListener('click',()=>{
+    if(confirm(t('confirmClear'))){state.checkins={};state.alarms=[];saveState();renderAll();toast(t('clear'))}
+  });
+
+  $('snoozeBtn').addEventListener('click',snooze);
+  $('stopBtn').addEventListener('click',()=>{
+    stopRinging();
+    if(!state.checkins[todayKey()])doCheckin();
+  });
+
+  document.addEventListener('click',e=>{
+    if(e.target===$('alarmSheet'))$('alarmSheet').classList.remove('show');
+    if(e.target===$('taskModal'))$('taskModal').classList.remove('show');
+    if(e.target===$('chooseModal'))closeChoose();
+  });
+}
+
+/* ==================== 启动 ==================== */
+bind();
+renderAll();
+tick();
+setInterval(tick,1000);
+registerCapacitorNotifications();
+</script>
+</body>
+</html>
